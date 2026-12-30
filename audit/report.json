@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-30T20:08:57.378937+00:00",
+  "generated_at": "2026-12-30T22:11:03.100362+00:00",
   "pkg_name": "mcp-mydata-gr",
-  "pkg_version": "0.0.0-dev",
+  "pkg_version": "0.1.0",
   "core_version": "1.42.0",
   "core_version_compatible": true,
   "exit_code": 1,
   "total_blocking": 0,
-  "total_warnings": 113,
+  "total_warnings": 111,
   "checks": [
     {
       "check_id": "CHECK_0",
@@ -47,7 +47,7 @@
       "skipped": false,
       "skip_reason": "",
       "blocking_count": 0,
-      "warning_count": 113,
+      "warning_count": 111,
       "findings": [
         {
           "check_id": "CHECK_1",
@@ -445,13 +445,6 @@
           "check_id": "CHECK_1",
           "tag": "[MISSING]",
           "severity": "WARNING",
-          "symbol": "mcp_einvoicing_core.exceptions.UnsafePathError",
-          "message": "Core symbol 'UnsafePathError' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
-        },
-        {
-          "check_id": "CHECK_1",
-          "tag": "[MISSING]",
-          "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.exceptions.ValidationError",
           "message": "Core symbol 'ValidationError' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
@@ -608,13 +601,6 @@
           "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.http_client.parsedate_to_datetime",
           "message": "Core symbol 'parsedate_to_datetime' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
-        },
-        {
-          "check_id": "CHECK_1",
-          "tag": "[MISSING]",
-          "severity": "WARNING",
-          "symbol": "mcp_einvoicing_core.http_client.reject_dot_segments",
-          "message": "Core symbol 'reject_dot_segments' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -1052,7 +1038,7 @@
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp-einvoicing-core",
-          "message": "Installed: 1.42.0 | Declared range: [qr]>=1.43.0,<2.0.0 | Compatible: True"
+          "message": "Installed: 1.42.0 | Declared range: [qr]>=1.42.0,<2.0.0 | Compatible: True"
         }
       ]
     },
