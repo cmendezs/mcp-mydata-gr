@@ -18,7 +18,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
-    "mcp-einvoicing-core[qr]>=1.43.0,<2.0.0",
+    "mcp-einvoicing-core[qr]>=1.42.0,<2.0.0",
 ]
 
 [project.scripts]
