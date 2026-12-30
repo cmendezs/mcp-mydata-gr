@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.cmendezs/mcp-mydata-gr",
+  "description": "Greek e-invoicing on AADE myDATA: provider-ready files, AADE ERP and delivery-note calls",
+  "repository": {
+    "url": "https://github.com/cmendezs/mcp-mydata-gr",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mcp-mydata-gr",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "tools": []
+}

@@ -1,0 +1,17 @@
+# mcp-mydata-gr
+
+> MCP server for Greek e-invoicing on AADE myDATA v2.0.2: build for your licensed provider, or call AADE directly
+
+## Docs
+
+- [Overview](https://cmendezs.github.io/mcp-mydata-gr/): the full README — what this server does, installation, configuration, available tools
+- [Tools](https://cmendezs.github.io/mcp-mydata-gr/tools/): full MCP tool reference
+- [Changelog](https://cmendezs.github.io/mcp-mydata-gr/changelog/): version history
+- [Contributing](https://cmendezs.github.io/mcp-mydata-gr/contributing/): dev setup and PR checklist
+- [Security](https://cmendezs.github.io/mcp-mydata-gr/security/): vulnerability disclosure policy
+
+## Links
+
+- [PyPI](https://pypi.org/project/mcp-mydata-gr/)
+- [MCP registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.cmendezs/mcp-mydata-gr)
+- [GitHub](https://github.com/cmendezs/mcp-mydata-gr)
