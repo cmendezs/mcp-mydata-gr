@@ -8,6 +8,8 @@ This file is generated from the MCP server's tool registry by `scripts/gen_tool_
 
 Build and validate the InvoicesDoc XML of one document. Nothing is sent.
 
+Read ``warnings``: the ERP profile leaves out values that AADE does not accept.
+
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `invoice` | object | yes |  | GRInvoice as JSON: document_type, number (aa), series, date (YYYY-MM-DD), currency, seller and buyer {name, tax_id {country_code, identifier}, branch}, lines [{line_number, total_price (net), vat_category 1-10, vat_amount, description, item_code}], payment_methods [{type 1-8, amount}]. |
@@ -230,7 +232,8 @@ Render a myDATA qrUrl as a base64 PNG.
 Send one document to AADE (SendInvoices).
 
 Refused without any network call unless the channel rules say erp_allowed. A document
-identical to an earlier one cancels the earlier one at AADE.
+identical to an earlier one cancels the earlier one at AADE. Values the ERP channel does
+not accept are left out of the XML and named in ``warnings``.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
@@ -289,7 +292,9 @@ Validate a structured invoice (XSD and business rules) or an XML file (XSD only)
 
 Check that the returned document has a MARK and matches the one that was built.
 
-Fields are compared one by one. Hashes such as uid are reported, not recomputed.
+Every element is compared: amounts as decimals, the rest as text. Elements that AADE or
+the provider adds are listed in ``ignored``. Each file must hold one invoice. Hashes
+such as uid are reported, not recomputed.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|

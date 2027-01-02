@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-mydata-gr"
-version = "0.1.0"
+version = "0.1.1"
 description = "MCP server for Greek e-invoicing on AADE myDATA v2.0.2: build for your licensed provider, or call AADE directly"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -18,7 +18,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
-    "mcp-einvoicing-core[qr]>=1.42.0,<2.0.0",
+    "mcp-einvoicing-core[qr]>=1.46.1,<2.0.0",
 ]
 
 [project.scripts]

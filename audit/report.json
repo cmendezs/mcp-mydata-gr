@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-30T22:15:23.316427+00:00",
+  "generated_at": "2027-01-02T11:26:26.677171+00:00",
   "pkg_name": "mcp-mydata-gr",
   "pkg_version": "0.1.0",
-  "core_version": "1.42.0",
+  "core_version": "1.46.1",
   "core_version_compatible": true,
   "exit_code": 1,
   "total_blocking": 0,
-  "total_warnings": 111,
+  "total_warnings": 119,
   "checks": [
     {
       "check_id": "CHECK_0",
@@ -47,7 +47,7 @@
       "skipped": false,
       "skip_reason": "",
       "blocking_count": 0,
-      "warning_count": 111,
+      "warning_count": 119,
       "findings": [
         {
           "check_id": "CHECK_1",
@@ -242,6 +242,13 @@
           "check_id": "CHECK_1",
           "tag": "[MISSING]",
           "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.Any",
+          "message": "Core symbol 'Any' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.digital_signature.BaseDocumentSigner",
           "message": "Core symbol 'BaseDocumentSigner' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
@@ -258,6 +265,13 @@
           "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.digital_signature.CAdESSignerConfig",
           "message": "Core symbol 'CAdESSignerConfig' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.PEMSigningMaterial",
+          "message": "Core symbol 'PEMSigningMaterial' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -312,6 +326,13 @@
           "check_id": "CHECK_1",
           "tag": "[MISSING]",
           "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.canonicalize_c14n11",
+          "message": "Core symbol 'canonicalize_c14n11' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.digital_signature.dataclass",
           "message": "Core symbol 'dataclass' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
@@ -338,10 +359,24 @@
         },
         {
           "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.load_pem_signing_material",
+          "message": "Core symbol 'load_pem_signing_material' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.digital_signature.safe_fromstring",
           "message": "Imported and used."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.sign_data",
+          "message": "Core symbol 'sign_data' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -397,7 +432,7 @@
           "tag": "[OUT_OF_SCOPE]",
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.en16931",
-          "message": "Module declared out of scope for mcp-mydata-gr: myDATA has no EN 16931 lineage (14 unused symbol(s) not reported individually)."
+          "message": "Module declared out of scope for mcp-mydata-gr: myDATA has no EN 16931 lineage (30 unused symbol(s) not reported individually)."
         },
         {
           "check_id": "CHECK_1",
@@ -440,6 +475,13 @@
           "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.exceptions.SchematronValidationError",
           "message": "Core symbol 'SchematronValidationError' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.exceptions.UnsafePathError",
+          "message": "Core symbol 'UnsafePathError' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -606,6 +648,13 @@
           "check_id": "CHECK_1",
           "tag": "[MISSING]",
           "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.http_client.reject_dot_segments",
+          "message": "Core symbol 'reject_dot_segments' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.http_client.urlparse",
           "message": "Core symbol 'urlparse' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
@@ -712,7 +761,7 @@
           "tag": "[OUT_OF_SCOPE]",
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.pdf",
-          "message": "Module declared out of scope for mcp-mydata-gr: myDATA has no PDF embedding (1 unused symbol(s) not reported individually)."
+          "message": "Module declared out of scope for mcp-mydata-gr: myDATA has no PDF embedding (2 unused symbol(s) not reported individually)."
         },
         {
           "check_id": "CHECK_1",
@@ -802,6 +851,13 @@
           "check_id": "CHECK_1",
           "tag": "[MISSING]",
           "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.schematron.Iterable",
+          "message": "Core symbol 'Iterable' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.schematron.Path",
           "message": "Core symbol 'Path' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
@@ -874,13 +930,6 @@
           "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.schematron.load_schematron_validator",
           "message": "Core symbol 'load_schematron_validator' is neither imported by mcp-mydata-gr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
-        },
-        {
-          "check_id": "CHECK_1",
-          "tag": "[OK]",
-          "severity": "OK",
-          "symbol": "mcp_einvoicing_core.schematron.safe_fromstring",
-          "message": "Imported and used."
         },
         {
           "check_id": "CHECK_1",
@@ -1038,7 +1087,7 @@
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp-einvoicing-core",
-          "message": "Installed: 1.42.0 | Declared range: [qr]>=1.42.0,<2.0.0 | Compatible: True"
+          "message": "Installed: 1.46.1 | Declared range: [qr]>=1.46.1,<2.0.0 | Compatible: True"
         }
       ]
     },

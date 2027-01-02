@@ -6,11 +6,14 @@ AADE applies many more checks on receipt.
 
 from __future__ import annotations
 
+import re
+from datetime import date
 from decimal import Decimal
 
 from mcp_mydata_gr.models.invoice import RETAIL_TYPES, GRInvoice
-from mcp_mydata_gr.standards.builder import Profile
+from mcp_mydata_gr.standards.builder import Profile, omitted_fields, totals
 from mcp_mydata_gr.standards.channel import EU_OTHER
+from mcp_mydata_gr.validators.classification import check_classifications
 
 _PROVIDER_PREFIXES = ("1.", "2.", "3.", "5.", "6.", "7.", "8.", "9.", "10.", "11.")
 
@@ -23,6 +26,91 @@ _COUNTRY_RULES: dict[str, str] = {
     "1.3": "THIRD",
     "2.3": "THIRD",
 }
+
+
+_MAX_AA = 2**64 - 1
+
+#: Values AADE reserves, or no longer accepts (ERP API v2.0.2, appendixes 8.14, 8.16, 8.19).
+_RESERVED_REC_TYPES = frozenset({1, 4, 5})
+_CLOSED_MOVE_PURPOSES = frozenset({6, 15, 16, 17, 18})
+_READ_ONLY_CATEGORIES = frozenset({8, 9})
+
+
+def unsupported(invoice: GRInvoice) -> list[str]:
+    """Cases whose mandatory elements this package cannot write yet."""
+    missing: list[str] = []
+    if invoice.document_type in ("10.1", "10.2"):
+        missing.append(f"Type {invoice.document_type} needs receivingNotePurpose")
+    if invoice.document_type == "8.6":
+        missing.append("Type 8.6 needs tableAA")
+    if invoice.fuel_invoice:
+        missing.append("A fuel invoice needs fuelCode")
+    if any(line.measurement_unit == 7 for line in invoice.lines):
+        missing.append(
+            "measurement_unit 7 needs otherMeasurementUnitQuantity and otherMeasurementUnitTitle"
+        )
+    return [f"{text}, which is not supported yet." for text in missing]
+
+
+def _value_errors(invoice: GRInvoice) -> list[str]:
+    """Reserved, forbidden or inconsistent values."""
+    errors: list[str] = []
+    kind = invoice.document_type
+    if invoice.move_purpose in _CLOSED_MOVE_PURPOSES:
+        errors.append(f"movePurpose {invoice.move_purpose} can no longer be sent.")
+    category = invoice.special_invoice_category
+    if category in _READ_ONLY_CATEGORIES:
+        errors.append(f"specialInvoiceCategory {category} is read only.")
+    if category == 13 and kind not in ("11.4", "14.30"):
+        errors.append("specialInvoiceCategory 13 is only for types 11.4 and 14.30.")
+    if kind == "1.5" and not {1, 2} <= {line.invoice_detail_type for line in invoice.lines}:
+        errors.append("246: type 1.5 needs one line with invoice_detail_type 1 and one with 2.")
+    if invoice.multiple_connected_marks and kind in ("1.6", "2.4", "5.1"):
+        errors.append(f"multipleConnectedMarks is not accepted for type {kind}.")
+    parties = [party for party in (invoice.seller, invoice.buyer) if party]
+    if category != 4 and any(party.document_id_no for party in parties):
+        errors.append("documentIdNo is only for tax free documents (special category 4).")
+    if not invoice.fuel_invoice and any(party.supply_account_no for party in parties):
+        errors.append("supplyAccountNo is only for fuel invoices.")
+
+    net = totals(invoice)["totalNetValue"]
+    for tax in invoice.taxes:
+        if tax.underlying_value is not None and tax.underlying_value > net:
+            errors.append(f"237: underlying value {tax.underlying_value} exceeds the net total.")
+        if tax.tax_amount > net:
+            errors.append(f"239: tax amount {tax.tax_amount} exceeds the net total.")
+        if tax.underlying_value is not None and tax.tax_amount > tax.underlying_value:
+            errors.append(f"240: tax amount {tax.tax_amount} exceeds its underlying value.")
+
+    for line in invoice.lines:
+        n = line.line_number
+        if line.rec_type in _RESERVED_REC_TYPES:
+            errors.append(f"247: line {n}: recType {line.rec_type} is reserved.")
+        for label, value in (
+            ("withheldAmount", line.withheld_amount),
+            ("stampDutyAmount", line.stamp_duty_amount),
+            ("feesAmount", line.fees_amount),
+            ("otherTaxesAmount", line.other_taxes_amount),
+        ):
+            if value is not None and value > line.total_price:
+                errors.append(f"241: line {n}: {label} exceeds the net value.")
+    return errors
+
+
+def business_warnings(invoice: GRInvoice, profile: Profile) -> list[str]:
+    """Omitted values and points that do not block the document."""
+    warnings = omitted_fields(invoice, profile)
+    try:
+        future = date.fromisoformat(str(invoice.date)) > date.today()
+    except ValueError:
+        future = False  # The XSD reports a malformed date.
+    if future:
+        warnings.append(
+            f"253/260: {invoice.date} is later than today. AADE refuses it until that day."
+        )
+    if profile is Profile.ERP:
+        warnings += check_classifications(invoice)[1]
+    return warnings
 
 
 def _zone(country: str) -> str:
@@ -53,8 +141,12 @@ def business_errors(invoice: GRInvoice, profile: Profile) -> list[str]:
     if invoice.currency == "EUR" and invoice.exchange_rate is not None:
         errors.append("exchange_rate is filled only when the currency is not EUR.")
 
-    if invoice.seller.country == "GR" and not invoice.number.isdigit():
-        errors.append("212: aa must be a number for a Greek issuer.")
+    if invoice.seller.country == "GR" and not (
+        re.fullmatch("[0-9]+", invoice.number) and int(invoice.number) <= _MAX_AA
+    ):
+        errors.append(f"212: aa must be a number from 0 to {_MAX_AA} for a Greek issuer.")
+    if _COUNTRY_RULES.get(kind) == "GR" and invoice.seller.country != "GR":
+        errors.append(f"242: issuer country {invoice.seller.country} does not fit {kind}.")
 
     if invoice.buyer and kind not in RETAIL_TYPES:
         same = (invoice.buyer.tax_id.identifier, invoice.buyer.country) == (
@@ -98,9 +190,6 @@ def business_errors(invoice: GRInvoice, profile: Profile) -> list[str]:
             # recType 2 and 3 carry the fee or tax in netValue.
             if line.rec_type not in (2, 3) and (value is None) != (category is None):
                 errors.append(f"225/227: line {n}: {label} amount and category go together.")
-        for income in line.income_classification:
-            if income.amount > line.total_price:
-                errors.append(f"306: line {n}: classifications exceed the net value.")
 
     has_line_taxes = any(
         value is not None
@@ -120,8 +209,15 @@ def business_errors(invoice: GRInvoice, profile: Profile) -> list[str]:
     ):
         errors.append("224: give taxes per line or per document, not both.")
 
+    errors += _value_errors(invoice)
+    errors += unsupported(invoice)
+
     if profile is Profile.ERP:
-        classified = [bool(line.income_classification) for line in invoice.lines]
+        errors += check_classifications(invoice)[0]
+        classified = [
+            bool(line.income_classification or line.expenses_classification)
+            for line in invoice.lines
+        ]
         if any(classified) and not all(classified):
             errors.append("304: either every line carries classifications or none does.")
     return errors

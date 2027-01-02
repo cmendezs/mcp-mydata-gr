@@ -29,6 +29,7 @@ from mcp_mydata_gr.tools._common import (
     model_errors,
     serialize,
 )
+from mcp_mydata_gr.validators.rules import business_warnings
 from mcp_mydata_gr.validators.xsd import xsd_errors
 
 Token = Annotated[str | None, "Token from the first call. Omit on the first call."]
@@ -55,7 +56,8 @@ async def gr__submit_document(
     """Send one document to AADE (SendInvoices).
 
     Refused without any network call unless the channel rules say erp_allowed. A document
-    identical to an earlier one cancels the earlier one at AADE.
+    identical to an earlier one cancels the earlier one at AADE. Values the ERP channel does
+    not accept are left out of the XML and named in ``warnings``.
     """
     try:
         model = load_invoice(invoice)
@@ -77,7 +79,7 @@ async def gr__submit_document(
     document, errors = build_checked(model, Profile.ERP)
     if document is None or errors:
         return invalid(errors)
-    return await confirmed_post(
+    result = await confirmed_post(
         action="gr__submit_document",
         summary=(
             f"Send document type {model.document_type}, series {model.series}, "
@@ -87,6 +89,7 @@ async def gr__submit_document(
         method="SendInvoices",
         body=document,
     )
+    return {**result, "warnings": business_warnings(model, Profile.ERP)}
 
 
 async def gr__cancel_document(

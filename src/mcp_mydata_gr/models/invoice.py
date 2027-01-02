@@ -54,7 +54,8 @@ class GRParty(InvoiceParty):
     """Issuer, counterpart or correlated entity.
 
     ``name`` is required by the shared model. It is left out of the XML for Greek
-    parties, which myDATA refuses (errors 219 and 220).
+    parties, which myDATA refuses (errors 219 and 220). The ERP profile also leaves out
+    the address of a Greek issuer.
     """
 
     branch: int = Field(default=0, ge=0, description="Establishment number, 0 for head office")

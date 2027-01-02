@@ -133,7 +133,7 @@ Security tip: keep secrets out of this file with `"VAR_NAME": "${VAR_NAME}"` int
 - `gr__build_invoice`: builds and validates `InvoicesDoc` XML, `provider` or `erp` profile
 - `gr__validate_invoice`: XSD and offline business rules, with AADE error codes
 - `gr__list_classification_options`: classification categories and E3 types per document type
-- `gr__verify_provider_receipt`: checks that a returned document has a MARK and matches what was built
+- `gr__verify_provider_receipt`: checks that a returned document has a MARK and that every element matches what was built
 - `gr__render_qr_png`: a `qrUrl` as a PNG
 
 ### Submit
@@ -168,8 +168,8 @@ Security tip: keep secrets out of this file with `"VAR_NAME": "${VAR_NAME}"` int
 - Every tool that changes state at AADE first returns `awaiting_confirmation`. The second call
   carries the token, which is bound to the exact request and environment.
 - Submissions are never retried automatically. Sending an identical document again through the
-  ERP API cancels the earlier one. After a network or server error the result says
-  `outcome: unknown`: check with AADE before sending again.
+  ERP API cancels the earlier one. After a network or server error, or an answer that cannot
+  be read, the result says `outcome: unknown`: check with AADE before sending again.
 - A document issued through a provider cannot be cancelled with `gr__cancel_document`
   (AADE error 249).
 
@@ -183,6 +183,15 @@ Two output profiles exist. `provider` is validated against
 `InvoicesDoc-v2.0.2_aade_detailed.xsd`, needs item codes and descriptions, and carries no
 classifications. `erp` is validated against `InvoicesDoc-v2.0.2.xsd`. Offline validation covers
 a subset of AADE's rules, so a valid result is not acceptance.
+
+The `erp` profile writes `itemDescr` only on delivery notes, invoices that are also delivery
+notes and tax free documents, writes `itemCode` only on the first two, and does not write the
+address of a Greek issuer. The result's `warnings` names what was left out. The `provider`
+profile keeps all three.
+
+Not supported yet, and refused: types 8.6, 10.1 and 10.2, fuel invoices and measurement unit 7,
+whose mandatory elements cannot be written. VAT classifications (`VAT_*`) are sent as given and
+not checked.
 
 ## Vendor neutrality
 

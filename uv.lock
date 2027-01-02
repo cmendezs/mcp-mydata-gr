@@ -853,7 +853,7 @@ name = "librt"
 version = "0.17.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "mypy-extensions" },
+    { name = "mypy-extensions", marker = "python_full_version < '3.15' or platform_python_implementation != 'PyPy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ed/82/9b31a8cd0fe33fde43132f43d2dab766976afc0d3d0763ea6082c4385b22/librt-0.17.0.tar.gz", hash = "sha256:fd18d1f708f78577556a7d76505048b9e3ad6ff61b8d9c91616a5a3f1e6c770b", size = 240190, upload-time = "2026-11-19T14:10:49.327Z" }
 wheels = [
@@ -1147,7 +1147,7 @@ wheels = [
 
 [[package]]
 name = "mcp-einvoicing-core"
-version = "1.42.0"
+version = "1.46.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -1159,9 +1159,9 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "python-dotenv" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5f/83/df07f0f1960b4f2ebd85b1a51dfbaa0a9dfdb454fc8f39bc7a326b08c6c7/mcp_einvoicing_core-1.42.0.tar.gz", hash = "sha256:ce17f95355013e5948b42e4294e8e442c783442e1d5ac674cfe42e93f0139397", size = 6805136, upload-time = "2026-12-30T21:50:10.767Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/49/78/5fe6999215c043f949dfe8fcda6ea887c5774e4eafae82474547aecd45a8/mcp_einvoicing_core-1.46.1.tar.gz", hash = "sha256:bc5d31c89c54ae0427c31991dab303b5a0b0fdb1d18571b0a5ec3344775af5dd", size = 458126, upload-time = "2027-01-02T08:05:02.363Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f8/e6/bf856b4e1f79dd90546ab656bf1f2f2a32013140f6c14bc9a652dce9d238/mcp_einvoicing_core-1.42.0-py3-none-any.whl", hash = "sha256:1c175861408ab6b9b53110c4fa5e979af2c8c3ef6821fb1a19197384b3ed6b2e", size = 326737, upload-time = "2026-12-30T21:50:09.319Z" },
+    { url = "https://files.pythonhosted.org/packages/80/27/9eacebdc8eaf654300b3535a8dafde28ae869680684c86e7cbffb2b826ab/mcp_einvoicing_core-1.46.1-py3-none-any.whl", hash = "sha256:6f0385b906f1b75dca82fb29e9492a1ba4975dcb6f2c0dbcece1511b2f63ebe6", size = 378554, upload-time = "2027-01-02T08:05:00.738Z" },
 ]
 
 [package.optional-dependencies]
@@ -1171,7 +1171,7 @@ qr = [
 
 [[package]]
 name = "mcp-mydata-gr"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "mcp-einvoicing-core", extra = ["qr"] },
@@ -1192,7 +1192,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "lxml-stubs", marker = "extra == 'dev'", specifier = ">=0.5.0" },
-    { name = "mcp-einvoicing-core", extras = ["qr"], specifier = ">=1.42.0,<2.0.0" },
+    { name = "mcp-einvoicing-core", extras = ["qr"], specifier = ">=1.46.1,<2.0.0" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10.0" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=4.5.1" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },

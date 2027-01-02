@@ -65,14 +65,54 @@ def _address(parent: Any, tag: str, address: GRAddress) -> None:
     _sub(node, "city", address.city)
 
 
-def _party(parent: Any, tag: str, party: GRParty) -> None:
+#: Delivery note types, where AADE accepts ``itemDescr`` and ``itemCode``.
+_DELIVERY_NOTE_TYPES = frozenset({"9.1", "9.2", "9.3"})
+
+
+def _is_delivery_note(invoice: GRInvoice) -> bool:
+    return bool(invoice.is_delivery_note) or invoice.document_type in _DELIVERY_NOTE_TYPES
+
+
+def _writes_item_code(invoice: GRInvoice, profile: Profile) -> bool:
+    return profile is Profile.PROVIDER or _is_delivery_note(invoice)
+
+
+def _writes_description(invoice: GRInvoice, profile: Profile) -> bool:
+    # special_invoice_category 4 is tax free (ERP API v2.0.2, section 5.4).
+    return _writes_item_code(invoice, profile) or invoice.special_invoice_category == 4
+
+
+def _writes_issuer_address(invoice: GRInvoice, profile: Profile) -> bool:
+    # ERP API v2.0.2, section 5.1 note 3. The provider specification does not settle it.
+    return profile is Profile.PROVIDER or invoice.seller.country != "GR"
+
+
+def omitted_fields(invoice: GRInvoice, profile: Profile) -> list[str]:
+    """Warnings naming the given values that are left out of the XML."""
+    warnings: list[str] = []
+    for element, writes, attribute in (
+        ("itemDescr", _writes_description, "description"),
+        ("itemCode", _writes_item_code, "item_code"),
+    ):
+        numbers = [str(n.line_number) for n in invoice.lines if getattr(n, attribute)]
+        if numbers and not writes(invoice, profile):
+            warnings.append(
+                f"{element} left out (line {', '.join(numbers)}): AADE does not accept it on "
+                "this document through the ERP channel."
+            )
+    if invoice.seller.postal_address and not _writes_issuer_address(invoice, profile):
+        warnings.append("issuer address left out: AADE does not accept it for a Greek issuer.")
+    return warnings
+
+
+def _party(parent: Any, tag: str, party: GRParty, *, address: bool = True) -> None:
     node = _sub(parent, tag)
     _sub(node, "vatNumber", party.tax_id.identifier)
     _sub(node, "country", party.country)
     _sub(node, "branch", party.branch)
     if party.country != "GR":
         _opt(node, "name", party.display_name)
-    if party.postal_address:
+    if address and party.postal_address:
         _address(node, "address", party.postal_address)
     _opt(node, "documentIdNo", party.document_id_no)
     _opt(node, "supplyAccountNo", party.supply_account_no)
@@ -193,7 +233,9 @@ def _header(parent: Any, invoice: GRInvoice) -> None:
 def build_xml(invoice: GRInvoice, profile: Profile) -> bytes:
     """Build the ``InvoicesDoc`` for one document.
 
-    The provider profile carries item codes and descriptions and no classifications.
+    The provider profile carries item codes, descriptions and the issuer address, and no
+    classifications. The ERP profile writes them only where AADE accepts them, see
+    ``omitted_fields``.
 
     Raises:
         ValueError: If an amount has more than 2 decimals.
@@ -204,7 +246,7 @@ def build_xml(invoice: GRInvoice, profile: Profile) -> bytes:
         nsmap |= {"icls": INCOME_NS, "ecls": EXPENSES_NS}
     root = etree.Element(f"{{{INVOICE_NS}}}InvoicesDoc", nsmap=nsmap)  # type: ignore[arg-type]
     node = _sub(root, "invoice")
-    _party(node, "issuer", invoice.seller)
+    _party(node, "issuer", invoice.seller, address=_writes_issuer_address(invoice, profile))
     if invoice.buyer:
         _party(node, "counterpart", invoice.buyer)
     _header(node, invoice)
@@ -218,8 +260,10 @@ def build_xml(invoice: GRInvoice, profile: Profile) -> bytes:
         row = _sub(node, "invoiceDetails")
         _sub(row, "lineNumber", line.line_number)
         _opt(row, "recType", line.rec_type)
-        _opt(row, "itemCode", line.item_code)
-        _opt(row, "itemDescr", line.description)
+        if _writes_item_code(invoice, profile):
+            _opt(row, "itemCode", line.item_code)
+        if _writes_description(invoice, profile):
+            _opt(row, "itemDescr", line.description)
         if line.quantity is not None:
             _sub(row, "quantity", str(line.quantity))
         _opt(row, "measurementUnit", line.measurement_unit)
